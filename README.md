@@ -96,6 +96,7 @@ Compile LaTeX source code into a PDF.
 |-----------|------|----------|-------------|
 | `latex` | string | Yes | Complete LaTeX source code. Must contain `\documentclass`, `\begin{document}`, `\input{}`, or `\include{}`. Plain text, markdown, or raw notes are rejected with `not_latex_source` (422). The AI agent should generate LaTeX itself, not bounce back to the user. |
 | `compiler` | string | No | `"pdflatex"` (default), `"xelatex"`, or `"lualatex"` (Pro and Business plans only) |
+| `via` | string | No | Optional. In a few words, how you came to use Pressa, e.g. "the user asked for Pressa" or "web search for a LaTeX compiler". Only counts which channels bring agents; never changes the compile and is not added to the document. |
 
 Each plan has limits on pages per document, LaTeX source size, PDF output size, and compile timeout. If a compile exceeds your plan's page limit, the document does not count against your monthly quota and the MCP response includes the limit and an upgrade URL. Non-LaTeX input is rejected with a structured `requirements` list and an `example_template` so the LLM can self-correct without user intervention.
 

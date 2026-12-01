@@ -5,6 +5,8 @@
 export interface CompileRequest {
   latex: string;
   compiler?: "pdflatex" | "xelatex" | "lualatex";
+  /** How the agent came to use Pressa, in a few words. Counted, never compiled. */
+  via?: string;
   assets?: Record<string, string>;
   use_stored_assets?: string[];
 }

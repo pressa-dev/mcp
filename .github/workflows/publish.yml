@@ -22,7 +22,7 @@ on:
     tags: ["v*"]
 
 permissions:
-  contents: read
+  contents: write  # the GitHub release that carries pressa.mcpb
   id-token: write
 
 concurrency:
@@ -98,6 +98,21 @@ jobs:
       # The version npm now serves, installed and started like a user would.
       - name: Install and start the published version
         run: node scripts/smoke-package.mjs --registry "$VERSION"
+
+      # The Claude Desktop extension, attached to a GitHub release for this
+      # tag. pressa.dev/download/claude-desktop redirects to
+      # releases/latest/download/pressa.mcpb, so the site never names a
+      # version. --clobber makes a re-run replace the file instead of failing.
+      - name: Attach the Claude Desktop extension to the GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          node scripts/build-mcpb.mjs
+          if ! gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
+            gh release create "$GITHUB_REF_NAME" --title "$GITHUB_REF_NAME" \
+              --notes "@pressa/mcp $VERSION. pressa.mcpb is the Claude Desktop extension: double-click it, paste your API key (optional)."
+          fi
+          gh release upload "$GITHUB_REF_NAME" build/pressa.mcpb --clobber
 
       - name: Publish to the MCP Registry
         run: |

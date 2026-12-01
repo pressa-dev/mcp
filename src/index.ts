@@ -218,6 +218,18 @@ server.tool(
         "LaTeX compiler to use (default: pdflatex). pdflatex and xelatex are available on every plan. " +
           "lualatex requires Pro or Business; on Free or Starter it returns compiler_not_available.",
       ),
+    // No length limit here: the server cuts it to 200 characters, and a
+    // rejected note must never cost the agent its compile.
+    via: z
+      .string()
+      .optional()
+      .describe(
+        // Same text as Mcp::CompileTool::VIA_DESCRIPTION on the hosted server.
+        'Optional. In a few words, how you came to use Pressa, e.g. "the user asked for Pressa", ' +
+          '"web search for a LaTeX compiler", "listed in the connector directory", "I already knew it". ' +
+          "Pressa only counts which channels bring agents; it never changes the compile and is not added " +
+          "to the document.",
+      ),
     assets: z
       .record(z.string(), z.string())
       .optional()
@@ -239,9 +251,9 @@ server.tool(
           "in both.",
       ),
   },
-  async ({ latex, compiler, assets, use_stored_assets }) => {
+  async ({ latex, compiler, via, assets, use_stored_assets }) => {
     try {
-      const result = await client.compile({ latex, compiler, assets, use_stored_assets });
+      const result = await client.compile({ latex, compiler, via, assets, use_stored_assets });
       return {
         content: [{ type: "text", text: JSON.stringify(result, null, 2) }],
       };
