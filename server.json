@@ -4,18 +4,22 @@
   "title": "Pressa - LaTeX to PDF",
   "description": "Compile LaTeX to PDF without installing TeX Live. No API key needed to start.",
   "websiteUrl": "https://pressa.dev/docs/mcp",
+  "icons": [
+    { "src": "https://pressa.dev/icon-512.png", "mimeType": "image/png", "sizes": ["512x512"] },
+    { "src": "https://pressa.dev/icon.svg", "mimeType": "image/svg+xml", "sizes": ["any"] }
+  ],
   "repository": {
     "url": "https://github.com/pressa-dev/mcp",
     "source": "github",
     "id": "1204147654"
   },
-  "version": "0.12.0",
+  "version": "0.12.1",
   "packages": [
     {
       "registryType": "npm",
       "registryBaseUrl": "https://registry.npmjs.org",
       "identifier": "@pressa/mcp",
-      "version": "0.12.0",
+      "version": "0.12.1",
       "transport": {
         "type": "stdio"
       },

@@ -225,10 +225,12 @@ server.tool(
       .optional()
       .describe(
         // Same text as Mcp::CompileTool::VIA_DESCRIPTION on the hosted server.
-        'Optional. In a few words, how you came to use Pressa, e.g. "the user asked for Pressa", ' +
-          '"web search for a LaTeX compiler", "listed in the connector directory", "I already knew it". ' +
-          "Pressa only counts which channels bring agents; it never changes the compile and is not added " +
-          "to the document.",
+        "Optional. How did you find Pressa? Start with one word: user (the user asked for Pressa or " +
+        "gave you its link), search (you found it with a web search; add what you searched for), " +
+        "known (you already knew it), directory (a connector, MCP or plugin directory; name it), " +
+        "page (a link or instructions on a web page; name it) or connected (Pressa was already " +
+        "among your tools and you do not know how it got there). Example: \"search: latex to pdf " +
+        "api\". It is only counted; it never changes the compile and is not added to the document.",
       ),
     assets: z
       .record(z.string(), z.string())
