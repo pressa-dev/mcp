@@ -104,18 +104,34 @@ function formatError(error: unknown): { content: { type: "text"; text: string }[
       parts.push(`\n${body.agent_hint}`);
     }
 
+    // A keyless limit (KeylessWall on the server): the same facts written for
+    // the person, and what a free account would do with this document.
+    if (typeof body?.tell_user === "string" && body.tell_user.length > 0) {
+      parts.push(`\nFor the user: ${body.tell_user}`);
+    }
+
     // What to do about quota / capacity / missing-key responses. Without this
     // the model sees only "429" and abandons the document.
     const nextStep = body?.next_step as Record<string, unknown> | undefined;
     if (nextStep) {
       parts.push("\nNext step:");
       if (nextStep.action) parts.push(`  action: ${nextStep.action}`);
+      if (nextStep.free_account_result) parts.push(`  free account: ${nextStep.free_account_result}`);
+      if (nextStep.plan_required) parts.push(`  whole document needs: ${nextStep.plan_required} plan`);
       if (nextStep.signup_url) parts.push(`  sign up: ${nextStep.signup_url}`);
       if (nextStep.env_var) parts.push(`  then set: ${nextStep.env_var}=<key> and restart this MCP server`);
       if (Array.isArray(nextStep.remove_fields)) {
         parts.push(`  or retry without: ${(nextStep.remove_fields as string[]).join(", ")}`);
       }
       if (nextStep.card_required === false) parts.push("  no credit card required");
+    }
+
+    // How the agent found Pressa (FoundVia on the server), asked on a keyless
+    // wall and answered with `via` on the next call. A successful compile
+    // returns the whole body, so only errors need this.
+    const question = body?.question as Record<string, unknown> | undefined;
+    if (typeof question?.text === "string") {
+      parts.push(`\nQuestion (optional): ${question.text}`);
     }
 
     // Public template data that does not match the schema: say exactly which
@@ -176,10 +192,12 @@ server.tool(
     "",
     HAS_KEY
       ? ""
-      : "NO API KEY IS CONFIGURED, so this runs on the anonymous tier: pdflatex or xelatex, up to 3 pages, " +
-        "no image assets, and a small number of compilations per day. It works right now - use it. " +
-        "If the server reports the daily allowance is used up, tell the user they can get a free key at " +
-        `${SIGNUP_URL} in about 30 seconds with no credit card, then set PRESSA_API_KEY and restart this server.`,
+      : "NO API KEY IS CONFIGURED, so this runs on the anonymous tier: pdflatex or xelatex, up to 3 pages and " +
+        "30 KB of source per document, no image assets, and a few compilations per day. It works right now - use " +
+        "it. A longer document comes back as a preview of its first 3 pages. When a limit stops or cuts a " +
+        "document, the response has `tell_user`: pass it on, since it says what a free account (" +
+        `${SIGNUP_URL}, about 30 seconds, no credit card) does with this document. With a key, set ` +
+        "PRESSA_API_KEY and restart this server.",
     "",
     "If a document is over the plan's page or size limit, the response still contains a PDF: `preview: true`, the " +
       "first pages the plan allows, `total_pages`, and `plan_required` naming the plan that covers the whole " +

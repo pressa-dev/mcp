@@ -74,7 +74,7 @@ run, and registers only the tools that work without an account: `compile`,
 Tools that need an account are not registered at all, because a tool that
 cannot succeed is worse than an absent one.
 
-Anonymous limits: pdflatex only, up to 3 pages, 30 KB of source, no image
+Anonymous limits: pdflatex or xelatex, up to 3 pages, 30 KB of source, no image
 assets, and PDF links that expire after 1 hour.
 
 ## Error handling
