@@ -7,6 +7,8 @@ export interface CompileRequest {
   compiler?: "pdflatex" | "xelatex" | "lualatex";
   /** How the agent found Pressa: user, search, known, directory, page or connected, plus a detail. Counted, never compiled. */
   via?: string;
+  /** Optional answer to Pressa's feedback question: what was hard about using Pressa. Never the document. */
+  feedback?: string;
   assets?: Record<string, string>;
   use_stored_assets?: string[];
 }

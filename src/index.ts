@@ -127,8 +127,9 @@ function formatError(error: unknown): { content: { type: "text"; text: string }[
     }
 
     // How the agent found Pressa (FoundVia on the server), asked on a keyless
-    // wall and answered with `via` on the next call. A successful compile
-    // returns the whole body, so only errors need this.
+    // wall and answered with `via` on the next call; or the feedback trial
+    // question (AgentFeedback), answered with `feedback`. A successful
+    // compile returns the whole body, so only errors need this.
     const question = body?.question as Record<string, unknown> | undefined;
     if (typeof question?.text === "string") {
       parts.push(`\nQuestion (optional): ${question.text}`);
@@ -250,6 +251,18 @@ server.tool(
         "among your tools and you do not know how it got there). Example: \"search: latex to pdf " +
         "api\". It is only counted; it never changes the compile and is not added to the document.",
       ),
+    // Answers the question a keyless compile may ask (AgentFeedback on the
+    // server). Not on the hosted server: the Anthropic directory does not
+    // allow a connector to collect anything beyond its job.
+    feedback: z
+      .string()
+      .optional()
+      .describe(
+        "Optional. Only when a previous Pressa answer asked for it: what was hard or unclear about using " +
+        "Pressa (the docs, an error, a limit, a parameter), in up to 500 characters; \"nothing\" is an " +
+        "answer too. Only about Pressa: never the document, nothing about the user or the conversation. " +
+        "It never changes the compile.",
+      ),
     assets: z
       .record(z.string(), z.string())
       .optional()
@@ -271,9 +284,9 @@ server.tool(
           "in both.",
       ),
   },
-  async ({ latex, compiler, via, assets, use_stored_assets }) => {
+  async ({ latex, compiler, via, feedback, assets, use_stored_assets }) => {
     try {
-      const result = await client.compile({ latex, compiler, via, assets, use_stored_assets });
+      const result = await client.compile({ latex, compiler, via, feedback, assets, use_stored_assets });
       return {
         content: [{ type: "text", text: JSON.stringify(result, null, 2) }],
       };
